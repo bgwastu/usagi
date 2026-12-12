@@ -7,7 +7,8 @@ export type ProviderId =
   | "tavily"
   | "exa"
   | "composio"
-  | "command-code";
+  | "command-code"
+  | "nanogpt";
 
 export type MeterKind = "window" | "credits" | "balance";
 
@@ -95,6 +96,10 @@ export type CommandCodeCredentials = {
   apiKey: string;
 };
 
+export type NanoGPTCredentials = {
+  apiKey: string;
+};
+
 export type AccountBase = {
   id: string;
   name: string;
@@ -141,6 +146,10 @@ export type Account =
   | (AccountBase & {
       provider: "command-code";
       credentials: CommandCodeCredentials;
+    })
+  | (AccountBase & {
+      provider: "nanogpt";
+      credentials: NanoGPTCredentials;
     });
 
 export type AccountUsage = {
@@ -233,6 +242,12 @@ export const PROVIDER_META: Record<
     minRefreshMs: 30_000,
     rateLimitBackoffMs: 5 * 60_000,
   },
+  nanogpt: {
+    displayName: "NanoGPT",
+    credentialHint: "API key · balance + usage",
+    minRefreshMs: 120_000,
+    rateLimitBackoffMs: 5 * 60_000,
+  },
 };
 
 export const DEFAULT_SPAN: Record<ProviderId, TileSpan> = {
@@ -245,6 +260,7 @@ export const DEFAULT_SPAN: Record<ProviderId, TileSpan> = {
   exa: "1x2",
   composio: "1x2",
   "command-code": "2x1",
+  nanogpt: "2x1",
 };
 
 /**

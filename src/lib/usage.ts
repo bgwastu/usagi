@@ -16,6 +16,7 @@ import { fetchTavilyUsage } from "@/providers/tavily";
 import { fetchExaUsage } from "@/providers/exa";
 import { fetchComposioUsage } from "@/providers/composio";
 import { fetchCommandCodeUsage } from "@/providers/command-code";
+import { fetchNanoGPTUsage } from "@/providers/nanogpt";
 import { updateAccount } from "@/lib/db";
 import { PROVIDER_META } from "@/lib/types";
 import {
@@ -89,6 +90,8 @@ function credentialCooldownKey(account: Account): string {
       return `composio:${account.credentials.apiKey}`;
     case "command-code":
       return `command-code:${account.credentials.apiKey}`;
+    case "nanogpt":
+      return `nanogpt:${account.credentials.apiKey}`;
     case "opencode-go":
       return `opencode-go:${account.credentials.cookie}`;
     case "cursor":
@@ -362,6 +365,8 @@ async function fetchProviderUsage(
       return fetchCommandCodeUsage(account);
     case "cursor":
       return fetchCursorUsage(account);
+    case "nanogpt":
+      return fetchNanoGPTUsage(account);
     default: {
       const _exhaustive: never = account;
       return _exhaustive;

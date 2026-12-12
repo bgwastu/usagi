@@ -69,6 +69,9 @@
     "command-code": {
       "hint": "API key · kredit plan + jendela"
     },
+    "nanogpt": {
+      "hint": "API key · saldo + penggunaan 30 hari"
+    },
     "cursor": {
       "hint": "Cookie sesi · plan + on-demand"
     }
@@ -129,6 +132,7 @@
       "exaName": "Exa team",
       "composioName": "Composio project",
       "commandCodeName": "Command Code",
+      "nanogptName": "API key NanoGPT",
       "opencodeName": "home workspace",
       "opencodeCookie": "auth=Fe26.2**… atau Fe26.2**…",
       "workspaceId": "wrk_… — kosongkan untuk deteksi otomatis",
@@ -138,6 +142,7 @@
       "exaKeyId": "UUID search key — kosongkan untuk semua key",
       "composioKey": "oak_…",
       "commandCodeKey": "user_…",
+      "nanogptKey": "sk-nano-…",
       "oauthCallback": "http://localhost:1455/auth/callback?code=…&state=…",
       "claudeOauthCallback": "http://localhost:54545/callback?code=…&state=…",
       "antigravityOauthCallback": "http://127.0.0.1:51121/callback?code=…&state=…"
@@ -151,7 +156,8 @@
       "exaKeyId": "Batasi meter ke satu search key. Kosongkan untuk menggabungkan semua key di tim.",
       "composioKey": "Dari dashboard → Organization Settings → Organization Access Tokens (`oak_…`). Usagi mem-poll tool call / pro tool call bulanan via POST /api/v3.1/org/usage/summary. Consumer key (`ck_…`) hanya untuk Connect MCP dan tidak berfungsi di sini.",
       "composioPlan": "API langganan Composio hanya auth cookie, jadi Usagi tidak bisa membaca plan dari org key. Pilih plan Anda agar kuota akurat, atau biarkan Auto (kuota Free; naik jika penggunaan bulan berjalan melebihi tier lebih rendah).",
-      "commandCodeKey": "Dari commandcode.ai/studio → API Keys (key yang sama dengan CLI / Provider API). Usagi mem-poll GET /alpha/billing/credits untuk saldo plan + top-up dan jendela 5 jam / mingguan, plus /alpha/billing/subscriptions untuk label plan."
+      "commandCodeKey": "Dari commandcode.ai/studio → API Keys (key yang sama dengan CLI / Provider API). Usagi mem-poll GET /alpha/billing/credits untuk saldo plan + top-up dan jendela 5 jam / mingguan, plus /alpha/billing/subscriptions untuk label plan.",
+      "nanogptKey": "Buat inference API key di nano-gpt.com/api. Usagi membaca spend dan token untuk key ini, saldo akun bersama, kuota langganan, serta limit yang diatur pada key. API tidak menyediakan usage seluruh akun untuk beberapa key sekaligus."
     },
     "composioPlans": {
       "auto": "Auto (kuota Totally Free)",
@@ -168,6 +174,7 @@
       "exaKeyRequired": "Tempel Exa Team Management service key Anda.",
       "composioKeyRequired": "Tempel org API key Composio Anda (oak_…).",
       "commandCodeKeyRequired": "Tempel API key Command Code Anda (user_…).",
+      "nanogptKeyRequired": "Tempel API key NanoGPT Anda.",
       "oauthCallbackRequired": "Tempel URL callback OAuth setelah masuk.",
       "oauthStartFailed": "Gagal memulai OAuth",
       "saveFailed": "Gagal menyimpan",

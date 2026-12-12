@@ -220,6 +220,8 @@ function WizardPanel({
         return t("placeholders.composioName");
       case "command-code":
         return t("placeholders.commandCodeName");
+      case "nanogpt":
+        return t("placeholders.nanogptName");
       default:
         return t("placeholders.opencodeName");
     }
@@ -260,6 +262,11 @@ function WizardPanel({
 
     if (provider === "command-code" && mode === "create" && !apiKey.trim()) {
       setError(t("errors.commandCodeKeyRequired"));
+      return;
+    }
+
+    if (provider === "nanogpt" && mode === "create" && !apiKey.trim()) {
+      setError(t("errors.nanogptKeyRequired"));
       return;
     }
 
@@ -324,6 +331,15 @@ function WizardPanel({
       }
 
       if (provider === "command-code") {
+        await onSubmit({
+          provider,
+          name: trimmedName,
+          apiKey: apiKey.trim(),
+        });
+        return;
+      }
+
+      if (provider === "nanogpt") {
         await onSubmit({
           provider,
           name: trimmedName,
@@ -582,6 +598,23 @@ function WizardPanel({
                 />
                 <span className="text-xs leading-relaxed text-muted">
                   {t("help.commandCodeKey")}
+                </span>
+              </label>
+            ) : null}
+
+            {provider === "nanogpt" ? (
+              <label className="flex flex-col gap-1 text-sm text-ink-2">
+                <span>{t("apiKey")}</span>
+                <input
+                  className={fieldClass}
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder={t("placeholders.nanogptKey")}
+                  autoComplete="off"
+                  type="password"
+                />
+                <span className="text-xs leading-relaxed text-muted">
+                  {t("help.nanogptKey")}
                 </span>
               </label>
             ) : null}

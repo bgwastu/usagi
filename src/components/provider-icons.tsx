@@ -212,6 +212,29 @@ export function CommandCodeIcon({ size = 16, className }: IconProps) {
   );
 }
 
+/** NanoGPT monogram, drawn in the same monochrome style as other provider marks. */
+export function NanoGPTIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden
+    >
+      <path
+        d="M5 18V6l14 12V6"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="square"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
  * Every provider's tile/header mark, keyed by provider id.
  * `scripts/generate-provider-icons.ts` walks this map to emit the standalone
@@ -230,6 +253,7 @@ export const PROVIDER_ICONS: Record<
   exa: ExaIcon,
   composio: ComposioIcon,
   "command-code": CommandCodeIcon,
+  nanogpt: NanoGPTIcon,
   "opencode-go": OpenCodeGoIcon,
 };
 

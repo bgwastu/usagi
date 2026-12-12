@@ -108,7 +108,7 @@ api.post("/accounts", async (c) => {
     const cookie = normalizeCursorCookie(String(body.cookie ?? ""));
     if (!cookie) return c.json({ error: "Paste the WorkosCursorSessionToken cookie" }, 400);
     account = { id: randomUUID(), provider: body.provider, name, span: body.span ?? DEFAULT_SPAN[body.provider], credentials: { cookie }, authStatus: "ok", createdAt: now, updatedAt: now };
-  } else if (body.provider === "tavily" || body.provider === "exa" || body.provider === "composio" || body.provider === "command-code") {
+  } else if (body.provider === "tavily" || body.provider === "exa" || body.provider === "composio" || body.provider === "command-code" || body.provider === "nanogpt") {
     const apiKey = String(body.apiKey ?? "").trim();
     if (!apiKey) return c.json({ error: "API key required" }, 400);
     account = { id: randomUUID(), provider: body.provider, name, span: body.span ?? DEFAULT_SPAN[body.provider], credentials: { apiKey, ...(body.provider === "exa" && body.keyId ? { keyId: String(body.keyId).trim() } : {}), ...(body.provider === "composio" && body.plan ? { plan: body.plan as ComposioPlanId } : {}) } as Account["credentials"], authStatus: "ok", createdAt: now, updatedAt: now } as Account;
@@ -139,7 +139,7 @@ api.patch("/accounts/:id", async (c) => {
   let next: Account = { ...existing, name: typeof body.name === "string" && body.name.trim() ? body.name.trim() : existing.name, span: body.span === "1x1" || body.span === "2x1" || body.span === "1x2" || body.span === "2x2" ? body.span : existing.span, updatedAt: Date.now() };
   if (next.provider === "opencode-go" && typeof body.cookie === "string" && body.cookie.trim()) next = { ...next, credentials: { cookie: body.cookie.trim(), ...(typeof body.workspaceId === "string" && body.workspaceId.trim() ? { workspaceId: body.workspaceId.trim() } : {}) } };
   if (next.provider === "cursor" && typeof body.cookie === "string" && body.cookie.trim()) next = { ...next, credentials: { cookie: normalizeCursorCookie(body.cookie) } };
-  if ((next.provider === "tavily" || next.provider === "exa" || next.provider === "composio" || next.provider === "command-code") && typeof body.apiKey === "string" && body.apiKey.trim()) next = { ...next, credentials: { ...next.credentials, apiKey: body.apiKey.trim(), ...(next.provider === "exa" && typeof body.keyId === "string" ? { keyId: body.keyId.trim() || undefined } : {}), ...(next.provider === "composio" && typeof body.plan === "string" && body.plan ? { plan: body.plan as ComposioPlanId } : {}) } } as Account;
+  if ((next.provider === "tavily" || next.provider === "exa" || next.provider === "composio" || next.provider === "command-code" || next.provider === "nanogpt") && typeof body.apiKey === "string" && body.apiKey.trim()) next = { ...next, credentials: { ...next.credentials, apiKey: body.apiKey.trim(), ...(next.provider === "exa" && typeof body.keyId === "string" ? { keyId: body.keyId.trim() || undefined } : {}), ...(next.provider === "composio" && typeof body.plan === "string" && body.plan ? { plan: body.plan as ComposioPlanId } : {}) } } as Account;
   if (next.provider === "claude" && typeof body.oauthCallbackUrl === "string" && body.oauthCallbackUrl.trim()) {
     const claudeLogin = await loginClaude(body.oauthCallbackUrl);
     if ("error" in claudeLogin) return c.json({ error: claudeLogin.error }, 400);

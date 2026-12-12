@@ -251,6 +251,8 @@ export function UsagiApp({ initialCards }: UsagiAppProps) {
         body.plan = draft.composioPlan ?? "";
       } else if (draft.provider === "command-code") {
         body.apiKey = draft.apiKey;
+      } else if (draft.provider === "nanogpt") {
+        body.apiKey = draft.apiKey;
       } else if (draft.oauthCallbackUrl) {
         body.oauthCallbackUrl = draft.oauthCallbackUrl;
       }

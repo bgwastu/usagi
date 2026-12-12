@@ -74,6 +74,7 @@ The board UI still logs in with a cookie. Browser session cookies and the Bearer
 - **Exa** — Team Management service key · spend windows (fast 30d first, then 3d/7d); key budget bar when `budgetCents` is set (optional key ID)
 - **Composio** — Org API key (`oak_…`) · monthly tool-call / pro-tool quota bars
 - **Command Code** — Studio API key (`user_…`) · plan credits + 5-hour / weekly windows
+- **NanoGPT** — API key · spendable balance, 30-day per-key usage, subscription quotas, and configured key limits
 
 ## Notes
 

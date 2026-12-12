@@ -69,6 +69,9 @@
     "command-code": {
       "hint": "API key · plan credits + windows"
     },
+    "nanogpt": {
+      "hint": "API key · balance + 30-day usage"
+    },
     "cursor": {
       "hint": "Session cookie · plan + on-demand"
     }
@@ -129,6 +132,7 @@
       "exaName": "Exa team",
       "composioName": "Composio project",
       "commandCodeName": "Command Code",
+      "nanogptName": "NanoGPT API key",
       "opencodeName": "home workspace",
       "opencodeCookie": "auth=Fe26.2**… or Fe26.2**…",
       "workspaceId": "wrk_… — leave blank to auto-detect",
@@ -138,6 +142,7 @@
       "exaKeyId": "Search key UUID — leave blank for all keys",
       "composioKey": "oak_…",
       "commandCodeKey": "user_…",
+      "nanogptKey": "sk-nano-…",
       "oauthCallback": "http://localhost:1455/auth/callback?code=…&state=…",
       "claudeOauthCallback": "http://localhost:54545/callback?code=…&state=…",
       "antigravityOauthCallback": "http://127.0.0.1:51121/callback?code=…&state=…"
@@ -151,7 +156,8 @@
       "exaKeyId": "Scope meters to one search key. Leave blank to aggregate all keys on the team.",
       "composioKey": "From dashboard → Organization Settings → Organization Access Tokens (`oak_…`). Usagi polls monthly tool calls / pro tool calls via POST /api/v3.1/org/usage/summary. Consumer keys (`ck_…`) only work for Connect MCP and will not work here.",
       "composioPlan": "Composio's subscription API is cookie-auth only, so Usagi cannot read your plan from an org key. Pick your plan for accurate quota bars, or leave Auto (Free quotas; escalates if month-to-date usage exceeds a lower tier).",
-      "commandCodeKey": "From commandcode.ai/studio → API Keys (same key as the CLI / Provider API). Usagi polls GET /alpha/billing/credits for plan + top-up balance and 5-hour / weekly windows, plus /alpha/billing/subscriptions for the plan label."
+      "commandCodeKey": "From commandcode.ai/studio → API Keys (same key as the CLI / Provider API). Usagi polls GET /alpha/billing/credits for plan + top-up balance and 5-hour / weekly windows, plus /alpha/billing/subscriptions for the plan label.",
+      "nanogptKey": "Create an inference API key at nano-gpt.com/api. Usagi reads spend and tokens for this key, the shared account balance and subscription quota, and any limits configured on the key. The API does not expose account-wide usage across multiple keys."
     },
     "composioPlans": {
       "auto": "Auto (Totally Free quotas)",
@@ -168,6 +174,7 @@
       "exaKeyRequired": "Paste your Exa Team Management service key.",
       "composioKeyRequired": "Paste your Composio org API key (oak_…).",
       "commandCodeKeyRequired": "Paste your Command Code API key (user_…).",
+      "nanogptKeyRequired": "Paste your NanoGPT API key.",
       "oauthCallbackRequired": "Paste the OAuth callback URL after signing in.",
       "oauthStartFailed": "Failed to start OAuth",
       "saveFailed": "Save failed",
