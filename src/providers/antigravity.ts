@@ -56,7 +56,6 @@ const SCOPES = [
 const BASE_URLS = [
   "https://daily-cloudcode-pa.googleapis.com",
   "https://cloudcode-pa.googleapis.com",
-  "https://daily-cloudcode-pa.sandbox.googleapis.com",
 ] as const;
 
 const FALLBACK_VERSION = "1.15.8";
