@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useTranslations } from "@/i18n/client";
 import { MeterBar } from "@/components/meter-bar";
+import { PlanBadge, SavedResetsNote } from "@/components/plan-details";
 import { ProviderIcon } from "@/components/provider-icons";
 import { getAntigravityQuotaFamily } from "@/lib/antigravity-quota";
 import { BOARD_DRAG_HANDLE_CLASS } from "@/lib/board-layout";
@@ -81,6 +82,9 @@ export function AccountTile({
   const meta = PROVIDER_META[account.provider];
   const meters = usage?.meters ?? [];
   const detailMeters = usage?.detailMeters ?? [];
+  const savedResets = usage?.savedResets;
+  // Saved resets go on the longest window, which is listed last.
+  const noteMeterId = meters.filter((m) => m.kind === "window").at(-1)?.id;
   const canToggleFamilies =
     detailMeters.length > 0 && meters.some((m) => m.id.startsWith("family_"));
   const pointerOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -138,7 +142,7 @@ export function AccountTile({
       }}
     >
       <div ref={measureRef} className="flex w-full shrink-0 flex-col gap-3">
-        <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center justify-between gap-2">
           <div
             role="button"
             tabIndex={0}
@@ -156,20 +160,18 @@ export function AccountTile({
               <ProviderIcon provider={account.provider} size={18} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="m-0 truncate font-display text-[0.9375rem] font-semibold tracking-[-0.015em]">
-                {meta.displayName}
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="m-0 shrink-0 font-display text-[0.9375rem] font-semibold tracking-[-0.015em]">
+                  {meta.displayName}
+                </p>
+                {usage?.plan ? (
+                  <PlanBadge plan={usage.plan} period={usage.planPeriod} />
+                ) : null}
+              </div>
               <p className="mt-0.5 truncate text-sm text-ink-2">{account.name}</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-start gap-1">
-            {usage?.plan ? (
-              <span className="mt-1 shrink-0 rounded-sm border border-rule px-1.5 py-0.5 font-outlier text-[0.6875rem] tracking-[0.06em] text-muted uppercase">
-                {usage.plan}
-              </span>
-            ) : null}
-            <DragHandle />
-          </div>
+          <DragHandle />
         </div>
 
         {account.authStatus === "reauth_required" ? (
@@ -274,6 +276,11 @@ export function AccountTile({
                 key={meter.id}
                 meter={meter}
                 entranceKey={`${account.id}:${meter.id}`}
+                note={
+                  savedResets && meter.id === noteMeterId ? (
+                    <SavedResetsNote resets={savedResets} />
+                  ) : null
+                }
               />
             ))}
           </button>

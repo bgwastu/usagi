@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "@/i18n/client";
 import { formatResetCountdown, meterFillClass } from "@/lib/format";
@@ -12,6 +12,8 @@ type MeterBarProps = {
   compact?: boolean;
   /** Stable id so fill entrance survives grid remounts after drag. */
   entranceKey?: string;
+  /** Extra text at the right end of a window meter's countdown line. */
+  note?: ReactNode;
 };
 
 type MeterTrackProps = {
@@ -115,6 +117,7 @@ export function MeterBar({
   meter,
   compact = false,
   entranceKey,
+  note,
 }: MeterBarProps) {
   const t = useTranslations("Meter");
 
@@ -214,14 +217,17 @@ export function MeterBar({
         entranceKey={entranceKey}
       />
       {!compact ? (
-        <p className="m-0 text-xs text-ink-2">
-          {t("resetsIn", {
-            time: formatCountdownLabel(
-              meter.resetsAt,
-              t("emDash"),
-              t("resetting"),
-            ),
-          })}
+        <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-ink-2">
+          <span>
+            {t("resetsIn", {
+              time: formatCountdownLabel(
+                meter.resetsAt,
+                t("emDash"),
+                t("resetting"),
+              ),
+            })}
+          </span>
+          {note}
         </p>
       ) : null}
     </div>

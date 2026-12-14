@@ -3,14 +3,27 @@ import {
   labelCodexRateLimitWindow,
   resetAtMs,
 } from "@/lib/rate-limit-window";
-import type { Account, AccountUsage, CodexCredentials } from "@/lib/types";
+import type {
+  Account,
+  AccountUsage,
+  CodexCredentials,
+  PlanPeriod,
+  SavedResets,
+} from "@/lib/types";
 
 const CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
 const TOKEN_URL = "https://auth.openai.com/oauth/token";
 const AUTH_URL = "https://auth.openai.com/oauth/authorize";
 const REDIRECT_URI = "http://localhost:1455/auth/callback";
 const USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";
+const SUBSCRIPTION_URL = "https://chatgpt.com/backend-api/subscriptions";
+/** Read-only list. Its `/consume` sibling spends a reset; never call that. */
+const RESET_CREDITS_URL =
+  "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits";
 const REFRESH_LEAD_MS = 24 * 60 * 60 * 1000;
+// Plan dates and reset expiries rarely change, and usage is polled every 5s.
+const DETAIL_TTL_MS = 60 * 60 * 1000;
+const DETAIL_RETRY_MS = 5 * 60 * 1000;
 
 type CodexRateLimitWindow = {
   used_percent?: number;
@@ -25,6 +38,19 @@ type CodexUsageResponse = {
     primary_window?: CodexRateLimitWindow;
     secondary_window?: CodexRateLimitWindow;
   };
+  rate_limit_reset_credits?: {
+    available_count?: number;
+    applicable_available_count?: number;
+  } | null;
+};
+
+type CodexSubscription = {
+  active_until?: string | null;
+  will_renew?: boolean | null;
+};
+
+type CodexResetCredits = {
+  credits?: { status?: string; expires_at?: string | null }[];
 };
 
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
@@ -194,20 +220,73 @@ export async function refreshCodexCredentials(account: Extract<
   };
 }
 
+export function codexPlanPeriod(
+  subscription: CodexSubscription | null,
+): PlanPeriod | undefined {
+  const until = Date.parse(subscription?.active_until ?? "");
+  const renews = subscription?.will_renew;
+  if (!Number.isFinite(until) || typeof renews !== "boolean") return undefined;
+  return { until, renews };
+}
+
+export function codexSavedResets(
+  summary: CodexUsageResponse["rate_limit_reset_credits"],
+  detail: CodexResetCredits | null,
+  now = Date.now(),
+): SavedResets | undefined {
+  const available = summary?.available_count;
+  if (!available) return undefined;
+  const expiries = (detail?.credits ?? [])
+    .filter((credit) => credit.status === "available")
+    .map((credit) => Date.parse(credit.expires_at ?? ""))
+    .filter((expiresAt) => expiresAt > now);
+  return {
+    available,
+    usableNow: summary.applicable_available_count,
+    nextExpiresAt: expiries.length ? Math.min(...expiries) : undefined,
+  };
+}
+
+const detailCache = new Map<string, { value: unknown; expiresAt: number }>();
+
+/** Optional extras: a failure keeps the last value and never fails usage. */
+async function fetchDetail<T>(
+  key: string,
+  url: string,
+  headers: HeadersInit,
+): Promise<T | null> {
+  const hit = detailCache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.value as T | null;
+  let value: T | null = null;
+  try {
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+    if (res.ok) value = (await res.json()) as T;
+    else await res.text();
+  } catch {
+    // Network or parse failure: retried below.
+  }
+  const next = value ?? (hit?.value as T | undefined) ?? null;
+  detailCache.set(key, {
+    value: next,
+    expiresAt: Date.now() + (value ? DETAIL_TTL_MS : DETAIL_RETRY_MS),
+  });
+  return next;
+}
+
 export async function fetchCodexUsage(
   account: Extract<Account, { provider: "codex" }>,
 ): Promise<AccountUsage> {
+  const { accountId } = account.credentials;
+  const headers = {
+    Authorization: `Bearer ${account.credentials.accessToken}`,
+    Accept: "application/json",
+    Origin: "https://chatgpt.com",
+    Referer: "https://chatgpt.com/",
+    "User-Agent": "Mozilla/5.0",
+    ...(accountId ? { "ChatGPT-Account-ID": accountId } : {}),
+  };
   const res = await fetch(USAGE_URL, {
-    headers: {
-      Authorization: `Bearer ${account.credentials.accessToken}`,
-      Accept: "application/json",
-      Origin: "https://chatgpt.com",
-      Referer: "https://chatgpt.com/",
-      "User-Agent": "Mozilla/5.0",
-      ...(account.credentials.accountId
-        ? { "ChatGPT-Account-ID": account.credentials.accountId }
-        : {}),
-    },
+    headers,
     signal: AbortSignal.timeout(15_000),
   });
 
@@ -270,11 +349,33 @@ export async function fetchCodexUsage(
     });
   }
 
+  const resets = json.rate_limit_reset_credits;
+  const cacheKey = `${account.id}:${accountId}`;
+  const [subscription, resetCredits] = await Promise.all([
+    accountId
+      ? fetchDetail<CodexSubscription>(
+          `subscription:${cacheKey}`,
+          `${SUBSCRIPTION_URL}?account_id=${encodeURIComponent(accountId)}`,
+          headers,
+        )
+      : null,
+    resets?.available_count
+      ? fetchDetail<CodexResetCredits>(
+          // The count is part of the key so redeeming one refetches the list.
+          `resets:${cacheKey}:${resets.available_count}`,
+          RESET_CREDITS_URL,
+          headers,
+        )
+      : null,
+  ]);
+
   return {
     accountId: account.id,
     provider: "codex",
     accountLabel: account.credentials.email ?? account.name,
     plan: json.plan_type,
+    planPeriod: codexPlanPeriod(subscription),
+    savedResets: codexSavedResets(resets, resetCredits),
     meters,
     fetchedAt: Date.now(),
     status: meters.length ? "ok" : "unavailable",

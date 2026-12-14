@@ -92,6 +92,19 @@
     "resetting": "sedang reset",
     "emDash": "—"
   },
+  "Plan": {
+    "renews": "Diperpanjang",
+    "ends": "s/d {date}",
+    "renewsTitle": "Paket diperpanjang pada {date}",
+    "endsTitle": "Paket berakhir pada {date}",
+    "savedReset": "{count} reset tersimpan",
+    "savedResets": "{count} reset tersimpan",
+    "readyReset": "{count} reset siap",
+    "readyResets": "{count} reset siap",
+    "until": "s/d {date}",
+    "usableNow": "Bisa dipakai sekarang",
+    "notUsableYet": "Belum bisa dipakai"
+  },
   "Wizard": {
     "close": "Tutup",
     "closeWizard": "Tutup wizard",

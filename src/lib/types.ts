@@ -25,6 +25,23 @@ export type UsageMeter = {
   unit?: string;
 };
 
+/** When a paid plan next renews or stops, as reported by the provider. */
+export type PlanPeriod = {
+  /** Epoch ms. */
+  until: number;
+  /** False when the plan is cancelled and stops at `until`. */
+  renews: boolean;
+};
+
+/** Rate-limit resets the provider granted that have not been redeemed yet. */
+export type SavedResets = {
+  available: number;
+  /** How many the provider says can be applied right now, when it says. */
+  usableNow?: number;
+  /** Soonest expiry among the available resets, epoch ms. */
+  nextExpiresAt?: number;
+};
+
 export type TileSpan = "1x1" | "2x1" | "1x2" | "2x2";
 
 export type OpenCodeGoCredentials = {
@@ -164,6 +181,8 @@ export type AccountUsage = {
    * When set, the tile can open a detail view from the grouped meters.
    */
   detailMeters?: UsageMeter[];
+  planPeriod?: PlanPeriod;
+  savedResets?: SavedResets;
   fetchedAt: number;
   error?: string;
   status: "ok" | "error" | "unavailable";

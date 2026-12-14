@@ -92,6 +92,19 @@
     "resetting": "resetting",
     "emDash": "—"
   },
+  "Plan": {
+    "renews": "Renews",
+    "ends": "ends {date}",
+    "renewsTitle": "Plan renews on {date}",
+    "endsTitle": "Plan ends on {date}",
+    "savedReset": "{count} saved reset",
+    "savedResets": "{count} saved resets",
+    "readyReset": "{count} reset ready",
+    "readyResets": "{count} resets ready",
+    "until": "until {date}",
+    "usableNow": "Usable now",
+    "notUsableYet": "Not usable yet"
+  },
   "Wizard": {
     "close": "Close",
     "closeWizard": "Close wizard",
