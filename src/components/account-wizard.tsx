@@ -115,9 +115,12 @@ function WizardPanel({
       authorizeUrl === null &&
       error === null);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     const previous = document.activeElement as HTMLElement | null;
@@ -126,7 +129,7 @@ function WizardPanel({
       window.removeEventListener("keydown", onKey);
       previous?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   async function startOauth(forProvider: BrowserOAuthProvider) {
     setOauthRequesting(true);
